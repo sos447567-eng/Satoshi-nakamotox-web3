@@ -1,0 +1,79 @@
+// Prisma Schema for NAKAMOTOX Web3.5
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Users Table
+model User {
+  id                    Int           @id @default(autoincrement())
+  userId                String        @unique @map("user_id") @db.VarChar(6)
+  walletAddress         String        @unique @map("wallet_address") @db.VarChar(42)
+  mainWalletBalance     Decimal       @default(0) @map("main_wallet_balance") @db.Decimal(20, 2)
+  cryptoWalletBalance   Decimal       @default(0) @map("crypto_wallet_balance") @db.Decimal(20, 2)
+  stockWalletBalance    Decimal       @default(0) @map("stock_wallet_balance") @db.Decimal(20, 2)
+  goldWalletBalance     Decimal       @default(0) @map("gold_wallet_balance") @db.Decimal(20, 2)
+  creditScore           Int           @default(500) @map("credit_score")
+  securityScore         Int           @default(50) @map("security_score")
+  createdAt             DateTime      @default(now()) @map("created_at")
+  
+  contracts             Contract[]
+  transactions          Transaction[]
+  
+  @@map("users")
+}
+
+// Contracts Table
+model Contract {
+  id          Int       @id @default(autoincrement())
+  contractId  String    @unique @map("contract_id") @db.VarChar(50)
+  tradeId     String    @unique @map("trade_id") @db.VarChar(50)
+  userId      String    @map("user_id") @db.VarChar(6)
+  type        String    @db.VarChar(50)
+  asset       String    @db.VarChar(20)
+  direction   String?   @db.VarChar(10)
+  amount      Decimal   @db.Decimal(20, 2)
+  duration    String?   @db.VarChar(20)
+  status      String    @default("WAITING") @db.VarChar(20)
+  profitLoss  Decimal   @default(0) @map("profit_loss") @db.Decimal(20, 2)
+  gasFee      Decimal   @default(0) @map("gas_fee") @db.Decimal(20, 2)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  decidedAt   DateTime? @map("decided_at")
+  
+  user        User      @relation(fields: [userId], references: [userId])
+  
+  @@map("contracts")
+}
+
+// Transactions Table
+model Transaction {
+  id         Int      @id @default(autoincrement())
+  userId     String   @map("user_id") @db.VarChar(6)
+  type       String   @db.VarChar(20)
+  fromWallet String?  @map("from_wallet") @db.VarChar(20)
+  toWallet   String?  @map("to_wallet") @db.VarChar(20)
+  amount     Decimal  @db.Decimal(20, 2)
+  coin       String   @db.VarChar(10)
+  status     String   @default("PENDING") @db.VarChar(20)
+  createdAt  DateTime @default(now()) @map("created_at")
+  
+  user       User     @relation(fields: [userId], references: [userId])
+  
+  @@map("transactions")
+}
+
+// Market Data Cache
+model MarketData {
+  id         Int      @id @default(autoincrement())
+  symbol     String   @unique @db.VarChar(20)
+  price      Decimal  @db.Decimal(20, 8)
+  change24h  Decimal? @map("change_24h") @db.Decimal(10, 4)
+  volume24h  Decimal? @map("volume_24h") @db.Decimal(20, 2)
+  updatedAt  DateTime @default(now()) @map("updated_at")
+  
+  @@map("market_data")
+}
