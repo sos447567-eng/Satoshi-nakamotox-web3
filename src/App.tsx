@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from '@/components/ui/sonner';
+import { Analytics } from '@vercel/analytics/react';
 import WalletRequired from '@/pages/WalletRequired';
 import Landing from '@/pages/Landing';
 import Dashboard from '@/pages/Dashboard';
@@ -40,6 +41,7 @@ function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Toaster />
+      <Analytics />
     </Router>
   );
 }
